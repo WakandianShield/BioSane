@@ -17,7 +17,22 @@ Abre [`content/biosane.html`](content/biosane.html) y pulsa el lápiz de GitHub.
 3. Indica el video `.mp4` y su imagen de portada en `data-video` y `data-portada`. Puedes reutilizar los que están en `site/biosane-media/videos/` o subir tus propios archivos a esa carpeta. En los atributos no incluyas el prefijo `site/`.
 4. Guarda en `main`. Se generan la tarjeta, `/work/nueva-tarjeta/` y su versión de compatibilidad. El orden de los bloques es el orden de la galería.
 
-Los archivos de `templates/` son el diseño; los de `site/`, los recursos y el motor visual. No tienes que tocar JavaScript para editar contenido ni agregar tarjetas. GitHub Pages sirve el resultado: cualquier navegador puede inspeccionar los archivos que recibe. No guardes claves ni datos privados aquí.
+## Editar SEO y metadatos
+
+Abre [`content/seo.json`](content/seo.json) para cambiar el título, la descripción, la imagen para compartir, la URL pública o la información local de BioSane. En `paginas` puedes personalizar el título y la descripción de una subpágina por su `id`. Si no hay ajuste, se usan el título y el resumen de su tarjeta. El horario, teléfono, correo, Maps y redes se leen directamente de `content/biosane.html` para no repetirlos.
+
+`permitir_indexacion` controla si el sitio puede aparecer en buscadores. `indexar` activa la inclusión de cada ficha en el mapa del sitio. Se generan las etiquetas para compartir, URLs canónicas, el sitemap y los datos de negocio y citas en JSON-LD. Esto no cambia el diseño ni garantiza la indexación o la aparición en respuestas de IA.
+
+## Estructura
+
+| Carpeta | Qué contiene |
+| --- | --- |
+| `content/` | Textos, tarjetas y metadatos editables. |
+| `templates/` | Plantillas HTML y entrada JavaScript común. |
+| `site/` | Archivos estáticos, multimedia y motor 3D. |
+| `tools/` | Generador de la publicación. |
+
+GitHub ejecuta `python3 tools/build.py site` en una copia limpia de los archivos antes de publicar. Las páginas generadas no se guardan dos veces en el repositorio. El navegador puede inspeccionar los archivos que recibe: no guardes claves ni datos privados aquí.
 
 Este despliegue no modifica `biosane.mx` ni la vista previa de ChatGPT Sites.
 

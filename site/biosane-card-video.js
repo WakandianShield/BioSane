@@ -1,4 +1,4 @@
-/* A single muted decoder plays the 3D card that is currently in front. */
+/* Muted videos play on nearby 3D cards and visible compatibility cards. */
 (function (root) {
   "use strict";
   function makeCardPlayer(video, show, doc = document) {
@@ -30,6 +30,39 @@
     data?.addEventListener?.("change", () => pick(requested, true));
     return { pick };
   }
+  function makeCardPool(createSlot, size, update) {
+    const slots = [];
+    const frames = () => Object.fromEntries(slots.filter(s => s.ready).map(s => [s.ready, s.texture]));
+    for (let i=0; i<size; i++) {
+      const slot = {url:"", ready:""};
+      slots.push(slot);
+      Object.assign(slot, createSlot(url => {
+        const ready = url === slot.url ? url : "";
+        if (ready || slot.ready) {
+          slot.ready = ready;
+          update(frames());
+        }
+      }));
+    }
+    function pick(urls) {
+      const active = [...new Set((urls || []).filter(Boolean))].slice(0, size);
+      for (const slot of slots) {
+        if (slot.url && !active.includes(slot.url)) {
+          slot.url = "";
+          slot.player.pick("");
+        }
+      }
+      for (const url of active) {
+        if (slots.some(slot => slot.url === url)) continue;
+        const free = slots.find(slot => !slot.url);
+        if (free) {
+          free.url = url;
+          free.player.pick(url);
+        }
+      }
+    }
+    return {pick, slots};
+  }
   function mountFallback(doc) {
     const cards = [...doc.querySelectorAll("video[data-card-video]")];
     if (!cards.length) return;
@@ -38,14 +71,13 @@
     const visible = new Map();
     const data = win.navigator.connection;
     function update() {
-      let active = null, mostVisible = 0;
+      const active = new Set();
       if(!doc.hidden && !reduced.matches && !data?.saveData){
-        for(const [el, ratio] of visible){
-          if(ratio >= .45 && ratio > mostVisible){active=el;mostVisible=ratio;}
-        }
+        const max = win.matchMedia("(max-width: 768px)").matches ? 4 : 6;
+        for (const [el] of [...visible].filter(([,ratio])=>ratio>=.18).sort((a,b)=>b[1]-a[1]).slice(0,max)) active.add(el);
       }
       for (const el of cards) {
-        if (el !== active) { if (!el.paused) el.pause(); continue; }
+        if (!active.has(el)) { if (!el.paused) el.pause(); continue; }
         if (!el.getAttribute("src")) el.src = el.dataset.cardVideo;
         if (el.paused) el.play().catch(() => {});
       }
@@ -53,7 +85,7 @@
     const observer = new win.IntersectionObserver(entries => {
       for (const e of entries) visible.set(e.target, e.intersectionRatio);
       update();
-    }, {threshold:[0,.45,.75,1]});
+    }, {threshold:[0,.18,.45,.75,1]});
     cards.forEach(card => observer.observe(card));
     doc.addEventListener("visibilitychange",update);
     reduced.addEventListener?.("change", update);
@@ -67,7 +99,7 @@
     go(path);
     return true;
   }
-  root.biosaneCardVideo = {makeCardPlayer, mountFallback, openCard};
+  root.biosaneCardVideo = {makeCardPlayer, makeCardPool, mountFallback, openCard};
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mountFallback(document), {once:true});
     else mountFallback(document);

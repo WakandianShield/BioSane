@@ -7,6 +7,9 @@ import re
 import sys
 from urllib.parse import urlsplit
 
+from metadata import Metadata
+from media import prepare_media
+
 BASE = '/BioSane/'
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / 'content/biosane.html'
@@ -160,7 +163,7 @@ def public_contact(root, fallback, doc, cue, hero):
         section=re.sub('|'.join(map(re.escape,html_changes)),lambda m:html_changes[m[0]],section)
     return prefix + '<section id="contacto">' + section
 
-def build(root, doc):
+def build(root, doc, seo):
     cards, cue, hint = editorial(root, doc)
     hero_src = re.search(r'<section id="portada">(.*?)</section>',doc,re.S)[1]
     hero = [plain(value) for value in re.findall(r'<(?:h1|h2|p)>([^<]+)</(?:h1|h2|p)>',hero_src)]
@@ -174,14 +177,12 @@ def build(root, doc):
     native=replace_one(native,'<!-- BIO_FICHAS -->',''.join(native_content(c,hint,True) for c in cards))
     fallback=replace_one(fallback,'<!-- BIO_TARJETAS -->',''.join(card_tile(c,cue) for c in cards))
     fallback=public_contact(root,fallback,doc,cue,hero)
-    write(root/'index.html',native)
-    write(root/'unsupported.html',fallback)
+    write(root/'index.html',seo.render(native,'inicio'))
+    write(root/'unsupported.html',seo.render(fallback,'inicio'))
 
-    def native_route(route, fallback_url, title=None):
+    def native_route(route, fallback_url, slug='inicio', card=None):
         page=replace_one(native, 'window._UNSUPPORTED_PAGE_="unsupported.html"', f'window._UNSUPPORTED_PAGE_="{fallback_url}"')
-        if title:
-            page=replace_one(page, '<title>BioSane · Portada</title>', f'<title>{escape(title)} · BioSane</title>')
-        write(root/route/'index.html',page)
+        write(root/route/'index.html',seo.render(page,slug,card))
 
     for path in ('work','terapias','about','sobre-mi','contact','contacto','inicio'):
         native_route(path,BASE+'unsupported.html'+ ('#terapias' if path in ('work','terapias') else ''))
@@ -190,7 +191,7 @@ def build(root, doc):
     projects = []
     for priority, c in enumerate(cards):
         slug, title=c['slug'], c['title']
-        native_route(f'work/{slug}',f'{BASE}work/{slug}/compatibilidad/',title)
+        native_route(f'work/{slug}',f'{BASE}work/{slug}/compatibilidad/',slug,c)
         page=details.replace('plasticidad',slug).replace('Plasticidad Cerebral',escape(title))
         page=replace_one(page,'<!-- BIO_FICHA -->',native_content(c,hint,False))
         page=replace_one(page,'<!-- BIO_PROSA -->',c['body'])
@@ -199,7 +200,7 @@ def build(root, doc):
             page=page.replace('BioSane · Terapias','BioSane · Araceli Gamboa')
         elif slug=='citas':
             page=page.replace('BioSane · Terapias','BioSane · Consultas')
-        write(root/f'work/{slug}/compatibilidad/index.html',page)
+        write(root/f'work/{slug}/compatibilidad/index.html',seo.render(page,slug,c))
         projects.append(dict(original.get(slug, {}),name=c['cardtitle'],slug=slug,description=c['summary'],clientName='BioSane',
                              completionDate=original.get(slug,{}).get('completionDate','2026-01-01T12:00:00.000Z'),
                              tags='Bienestar',
@@ -207,11 +208,12 @@ def build(root, doc):
                              projectLogo=dict(url=c['poster'],width=800,height=520,therapyPhoto=True),
                              video=dict(url=c['video'],thumbnail=c['poster'])))
     write_json(projects_path,projects)
+    seo.write_auxiliary(cards)
     print(f'BioSane: {len(cards)} tarjetas con sus dos versiones de lectura.')
 
 def cache(root):
     # Hash the actual assets and refresh CMS requests for returning visitors.
-    digest = sha256(CONTENT.read_bytes()).hexdigest()[:12]
+    digest = sha256(CONTENT.read_bytes() + (REPO/'content/seo.json').read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
     app = next((root/'assets/js').glob('app.*.js'))
     uil = next((root/'assets/data').glob('uil.*.json'))
     js = read(app)
@@ -222,15 +224,17 @@ def cache(root):
     for path in root.rglob('*.html'):
         old=read(path)
         html=re.sub(fr'({re.escape(app.name)}|{re.escape(uil.name)})\?v=[\w-]+',r'\g<1>?v='+digest,old)
+        html=html.replace('".js?v=121"',f'".js?v={digest}"')
         if html!=old:
             write(path,html)
 
 if __name__=='__main__':
     try:
         root=Path(sys.argv[1])
-        if '--cache' in sys.argv:
-            cache(root)
-        else:
-            build(root,read(CONTENT))
+        doc=read(CONTENT)
+        seo=Metadata(root,json.loads(read(REPO/'content/seo.json')),doc,field,anchor)
+        build(root,doc,seo)
+        prepare_media(root)
+        cache(root)
     except (ValueError, OSError, AttributeError) as err:
         raise SystemExit(f'Error de contenido de BioSane: {err}') from err

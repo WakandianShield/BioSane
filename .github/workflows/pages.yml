@@ -19,14 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Generate pages from content/biosane.html
-        run: python3 tools/build-content.py site
-      - name: Prepare and verify the site
-        run: |
-          python3 tools/fix-card-media.py site
-          python3 tools/build-content.py site --cache
-          python3 tools/check-content.py site
-          node --check site/assets/js/app.*.js
+      - name: Build BioSane
+        run: python3 tools/build.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
