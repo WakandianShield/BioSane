@@ -1,0 +1,322 @@
+/* Use the available viewport, keeping wheel and touch free to leave the detail. */
+.bio-work-reader[hidden]{display:none!important}
+.bio-work-reader{
+  position:fixed;z-index:12;box-sizing:border-box;padding:clamp(.35rem,1vw,1rem);
+  display:flex;flex-direction:column;overflow:clip;container-type:inline-size;touch-action:pinch-zoom;
+  font:clamp(1rem,1.12vw,1.2rem)/1.46 "Comfortaa",system-ui,sans-serif;
+  overflow-wrap:anywhere;text-align:center;color:#fff;text-shadow:0 1px 3px #000,0 1px 9px #050508
+}
+.bio-reader-frame{flex:1;min-block-size:0;overflow:clip;overflow-anchor:none;scroll-behavior:auto}
+.bio-reader-sheet{height:100%;width:100%;column-count:1;column-gap:0;column-fill:auto}
+.bio-work-reader.is-single .bio-reader-sheet{height:auto;column-count:auto}
+.bio-reader-sheet > :first-child{margin-block-start:0}
+.bio-reader-sheet > :last-child{margin-block-end:0}
+.bio-reader-sheet p{margin:0 0 .7em}
+.bio-reader-sheet h2{font-size:1.2em;line-height:1.2;margin:.7em 0 .4em;break-after:avoid}
+.bio-reader-sheet ul{margin:.35em 0;padding-inline:0;list-style-position:inside}
+.bio-reader-sheet li{break-inside:avoid}
+.bio-reader-sheet li+li{margin-block-start:.32em}
+.bio-reader-sheet a{color:#d6f0ec;text-underline-offset:.22em}
+.bio-reader-sheet blockquote,.bio-reader-sheet aside{margin:.5em 0 .65em;padding-inline:.7em;border-inline-start:1px solid #b4c9cb}
+.bio-reader-nav{
+  display:flex;flex:0 0 auto;align-items:center;justify-content:center;
+  gap:clamp(.4rem,1.3vw,.95rem);padding-block-start:.3rem
+}
+.is-measuring .bio-reader-nav{position:absolute;opacity:0;pointer-events:none}
+.bio-reader-page{font-size:.82em;min-width:3ch;font-variant-numeric:tabular-nums}
+.bio-work-reader button,.bio-about-select{
+  color:inherit;background:#0b1516db;border:1px solid #a1c0ba80;border-radius:.35rem;
+  font:inherit;line-height:1.16;cursor:pointer
+}
+.bio-reader-nav button{padding:.35em .6em;min-block-size:32px;font-size:.86em}
+.bio-work-reader button:disabled{opacity:.46;cursor:default}
+.bio-work-reader button:hover:not(:disabled){background:#254140;border-color:#badad5}
+.bio-work-reader :focus-visible,.bio-work-reader:focus-visible{outline:1px solid #bee9e3;outline-offset:-2px}
+.bio-about-nav{flex:0 0 auto;margin-block-end:.65rem;padding-block-end:.48rem;border-bottom:1px solid #a6beb86b}
+.bio-about-tabs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem}
+.bio-work-reader .bio-about-tab{
+  min-block-size:34px;padding:.35rem .54rem;font-size:.81em;white-space:nowrap;border-color:transparent
+}
+.bio-work-reader .bio-about-tab[aria-pressed="true"]{background:#dcebe7;color:#132d2c;border-color:#dcebe7;text-shadow:none}
+.bio-about-picker{display:none}
+@container (max-width:590px){
+  .bio-about-tabs{display:none}
+  .bio-about-picker{display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:.85em}
+  .bio-about-select{min-block-size:38px;inline-size:min(100%,17rem);min-inline-size:0;padding:.35rem .55rem;color-scheme:dark}
+  .bio-about-nav{margin-block-end:.5rem;padding-block-end:.3rem}
+}
+.compat-work,.compat-work body{height:100%;overflow:hidden;touch-action:pinch-zoom}
+.compat-work .shell{height:100%;height:100dvh;display:flex;flex-direction:column}
+.compat-work main,.compat-work main article{display:flex;flex-direction:column;flex:1;min-height:0}
+.compat-work main article{padding-block:clamp(.65rem,2dvh,1.25rem);width:100%;max-inline-size:50rem}
+.compat-work .title{margin-block-end:clamp(.55rem,2vh,1.3rem)}
+.compat-work .bio-work-reader{position:relative;flex:1;min-height:0;text-shadow:none;color:#e2edeb}
+
+.compat-work .title h1{font-size:clamp(1.85rem,5vw,3.2rem)}
+@media (max-width:699px), (max-height:499px){
+  .compat-work .mast{padding-block:.6rem}
+  .compat-work .title .eyebrow{margin-block-end:.32rem}
+  .compat-work .title h1{font-size:clamp(1.45rem,5.7vw,2.1rem)}
+  .bio-work-reader{padding:clamp(.25rem,1vw,.55rem)}
+}
+
+/* Keep spacing local to the unified reader; the About layout is unchanged. */
+.bio-work-reader.is-unified-reading .bio-reader-sheet { display:flow-root; }
+.bio-work-reader.is-unified-reading .next { margin-block-start:.8em; }
+/* Preserve access to every line at extreme zoom/short heights. */
+.bio-work-reader.has-reading-overflow,
+html:has(.bio-work-reader.has-reading-overflow),
+html:has(.bio-work-reader.has-reading-overflow) body { touch-action: pan-y pinch-zoom; }
+.bio-work-reader.has-reading-overflow .bio-reader-frame { overflow-y:auto; }
+
+@media (max-width:360px), (max-height:600px) {
+  .bio-work-reader.is-unified-reading { line-height:1.3; }
+  .bio-work-reader.is-unified-reading .bio-reader-sheet p { margin-block-end:.55em; }
+  .bio-work-reader.is-unified-reading .bio-reader-sheet p:last-child { margin-block-end:0; }
+  .compat-work body[data-reader-slug] .shell { padding-inline:.7rem; }
+  .compat-work body[data-reader-slug] .mast { gap:.25rem .5rem; padding-block:.38rem; }
+  .compat-work body[data-reader-slug] .back { padding:.25rem .5rem; font-size:.85rem; }
+  .compat-work body[data-reader-slug] article { padding-block:.45rem; }
+  .compat-work body[data-reader-slug] .title { margin-block-end:.45rem; }
+  .compat-work body[data-reader-slug] .title .eyebrow { margin-block-end:.12rem; }
+  .compat-work body[data-reader-slug] .title h1 { font-size:clamp(1.25rem,5.4vw,1.7rem); }
+}
+
+/* Give longer pages room before reducing the type size. */
+@media (max-width:699px), (max-height:499px) {
+  .bio-work-reader.is-unified-reading { line-height:1.27; }
+  .bio-work-reader.is-unified-reading .bio-reader-sheet p { margin-block-end:.48em; }
+  .bio-work-reader.is-unified-reading .bio-reader-sheet p:last-child { margin-block-end:0; }
+  .bio-work-reader.is-unified-reading .bio-reader-sheet :is(blockquote,aside) { margin-block:.32em .48em; }
+  .compat-work body[data-reader-slug] .shell { padding-inline:.55rem; }
+}
+@media (min-width:700px) and (max-height:499px) {
+  .compat-work body[data-reader-slug] article { max-inline-size:none; }
+  .bio-work-reader.is-unified-reading { line-height:1.22; }
+}
+/* Tighten spacing only; keep BioSane’s own lettering in every layout. */
+.bio-work-reader.is-dense-reading .bio-reader-sheet {
+  line-height:1.24;
+}
+.bio-work-reader.is-dense-reading .bio-reader-sheet p { margin-block-end:.4em; }
+.bio-work-reader.is-dense-reading .bio-reader-sheet p:last-child { margin-block-end:0; }
+@media (max-width:360px) {
+  .bio-work-reader.is-dense-reading .bio-reader-sheet {
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;line-height:1.12;
+  }
+  .compat-work body[data-reader-slug] .shell { padding-inline:.38rem; }
+  .compat-work body[data-reader-slug] article { padding-block:.3rem; }
+  .compat-work body[data-reader-slug] .title h1 { font-size:clamp(1.12rem,5.4vw,1.7rem); }
+}
+
+
+.bio-work-reader.is-unified-reading {
+  font-size:var(--biosane-fiche-text-size, .9375rem);
+  padding:clamp(.2rem,.9vw,.55rem);
+}
+.compat-work body[data-reader-slug] article {
+  max-inline-size:59rem;
+  padding-block:clamp(.28rem,.8dvh,.65rem);
+}
+.compat-work body[data-reader-slug] .title {
+  margin-block-end:clamp(.22rem,.65dvh,.5rem);
+}
+@media (min-width:850px) and (min-height:500px) {
+  .bio-work-reader.is-unified-reading {
+    line-height:1.36;
+  }
+}
+@media (max-width:699px) {
+  .compat-work body[data-reader-slug] .shell {
+    padding-inline:clamp(.36rem,1.65vw,.75rem);
+  }
+  .compat-work body[data-reader-slug] .mast {
+    padding-block:.38rem;
+  }
+}
+@media (min-width:700px) and (max-height:499px) {
+  .bio-work-reader.is-dense-reading .bio-reader-sheet {
+    column-count:2;column-gap:1.2rem;column-fill:balance;
+  }
+}
+@media (max-width:360px) and (max-height:620px) {
+  .bio-work-reader.is-dense-reading .bio-reader-sheet {
+    line-height:1.08;
+    letter-spacing:-.025em;
+  }
+  .bio-work-reader.is-dense-reading .bio-reader-sheet p { margin-block-end:.32em; }
+  .bio-work-reader.is-dense-reading .bio-reader-sheet p:last-child { margin-block-end:0; }
+  .compat-work body[data-reader-slug] .title .eyebrow {
+    margin-block-end:0;
+  }
+}
+@media (max-width:360px) and (max-height:620px) {
+  .bio-work-reader.is-unified-reading { padding-block:0; }
+  .compat-work body[data-reader-slug] article {
+    padding-block:.2rem .15rem;
+  }
+  .compat-work body[data-reader-slug] .title { margin-block-end:.15rem; }
+  .bio-work-reader.is-dense-reading .bio-reader-sheet { letter-spacing:-.034em; }
+}
+
+/* Match the reference navbar without iOS enlarging individual text runs. */
+.bio-work-reader.is-unified-reading, .biosane-site-nav {
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+.compat-work body[data-reader-slug] .mast .back {
+  font-size:var(--biosane-nav-text-size);
+}
+
+/* The full copy scrolls inside its safe area on small or short viewports. */
+.bio-work-reader.has-reading-overflow .bio-reader-frame {
+  overscroll-behavior:contain; touch-action:pan-y pinch-zoom;
+  -webkit-overflow-scrolling:touch;
+}
+.bio-work-reader.has-reading-overflow .bio-reader-sheet {
+  columns:auto; letter-spacing:normal; line-height:1.4;
+  padding-inline:.25rem; padding-block-end:.5rem;
+}
+.bio-work-reader .bio-reader-exit {
+  display:none; font-size:inherit; flex:0 0 auto;
+  align-self:center; margin-block-end:.45rem; padding:.32rem .74rem;
+}
+/* Take no space from already-centered short fichas; only long copy needs a separate exit. */
+.bio-work-reader.has-reading-overflow .bio-reader-exit {
+  display:block; position:absolute; inset-block-start:0; inset-inline-end:.5rem;
+}
+.bio-work-reader.has-reading-overflow:has(.bio-reader-exit) .bio-reader-frame {
+  margin-block-start:2rem;
+}
+
+@media (min-width:700px) and (min-height:500px) {
+  .compat-work body[data-reader-slug] .shell {
+    max-inline-size:83rem;
+  }
+  .compat-work body[data-reader-slug] article {
+    max-inline-size:74rem;
+  }
+}
+@media (max-width:699px), (max-height:499px) {
+  /* The frame scrolls edge to edge. Inset the copy, not the scrollbar. */
+  .bio-work-reader.is-unified-reading {
+    padding:0;
+    --bio-reader-side:clamp(1.375rem,6vw,2rem);
+  }
+  .compat-work body[data-reader-slug] .shell {
+    inline-size:100%;max-inline-size:none;padding-inline:0;
+  }
+  .compat-work body[data-reader-slug] article {
+    max-inline-size:none;
+  }
+  .compat-work body[data-reader-slug] :is(.mast,.title) {
+    padding-inline:var(--bio-reader-side, 1.375rem);
+  }
+  .bio-work-reader.is-unified-reading .bio-reader-sheet {
+    box-sizing:border-box;
+    max-inline-size:59rem;
+    margin-inline:auto;
+    padding-block-start:clamp(.75rem,2dvh,1.125rem);
+    padding-inline-start:max(var(--bio-reader-side),calc(env(safe-area-inset-left,0px) + .65rem));
+    padding-inline-end:max(var(--bio-reader-side),calc(env(safe-area-inset-right,0px) + .65rem));
+  }
+  .bio-work-reader.is-unified-reading.has-reading-overflow .bio-reader-frame {
+    overflow-x:hidden;
+    scrollbar-width:thin;
+    scrollbar-color:#a8cac6 transparent;
+  }
+}
+
+/* Citas: one shared introduction, then the two visit options on the same row. */
+.bio-citas-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:auto auto;
+  gap:clamp(.75rem,2vw,1.5rem) clamp(.5rem,2.5vw,1.75rem);
+}
+.bio-citas-intro { grid-column:1/-1; grid-row:1; }
+.bio-citas-presencial { grid-column:1; grid-row:2; }
+.bio-citas-online { grid-column:2; grid-row:2; }
+.bio-citas-grid > .bio-citas-cell {
+  min-inline-size:0; margin:0; padding:0;
+  overflow-wrap:break-word;
+}
+.bio-citas-cell h2 { margin:0 0 .45em; }
+.bio-citas-cell p:last-child { margin-block-end:0; }
+.bio-work-reader:has(.bio-citas-grid) .bio-reader-sheet { columns:auto; }
+
+@media (max-width:379px) {
+  :root { --biosane-fiche-text-size: .875rem; }
+}
+.bio-reader-sheet .bio-therapy-title {
+  font-size:clamp(1.35rem,3.1vw,2.3rem);
+  line-height:1.15;
+  font-weight:700;
+  text-wrap:balance;
+  margin:0 0 .55em;
+  break-after:avoid;
+}
+
+/* The legacy 3D hint used small, centered, gray Comfortaa with loose leading. */
+.bio-reader-sheet p.bio-reading-hint {
+  display:block; margin:clamp(1.15rem,3vh,2rem) 0 .35rem;
+  text-align:center; font:.8em/1.6 "Comfortaa",system-ui,sans-serif;
+  letter-spacing:.025em; color:#aaa;
+}
+.bio-hint-overflow,.has-reading-overflow .bio-hint-short { display:none; }
+.has-reading-overflow .bio-hint-overflow { display:inline; }
+@media (max-width:699px), (max-height:499px) {
+  .bio-work-reader.has-reading-overflow .bio-reader-exit,
+  .compat-work body[data-reader-slug] .mast .back {
+    display:none;
+  }
+  .bio-work-reader.has-reading-overflow:has(.bio-reader-exit) .bio-reader-frame {
+    margin-block-start:0;
+  }
+}
+
+/* Sobre mí is one continuous reading surface, not a set of panels. */
+.bio-about-copy { max-inline-size:70ch; margin-inline:auto; }
+.bio-about-copy p { margin-block-end:.85em; }
+.bio-about-copy h2 { margin:1.4em 0 .55em; }
+.bio-about-copy h3 { font-size:1em; margin:1.1em 0 .55em; }
+.bio-about-copy ul { max-inline-size:100%; text-align:start; padding-inline-start:1.3em; list-style-position:outside; }
+.bio-about-copy li { padding-inline-start:.2em; margin-block-end:.5em; }
+.bio-about-fields { width:100%; table-layout:fixed; border-collapse:collapse; margin:1.5em auto; }
+.bio-about-fields td { padding:.55em .25em; border-block-end:1px solid #a6beb86b; }
+@media (min-width:700px) and (min-height:500px) {
+  .bio-work-reader.is-unified-reading.is-about-reading { padding-inline:0; }
+  .bio-work-reader.is-about-reading .bio-reader-sheet {
+    box-sizing:border-box;
+    padding-block-start:.8rem;
+    padding-inline:clamp(1.75rem,4vw,5rem);
+  }
+  .bio-work-reader.is-about-reading .bio-about-copy { max-inline-size:none; }
+  .bio-work-reader.is-about-reading .bio-reader-frame {
+    overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#a8cac6 transparent;
+  }
+  .compat-work body[data-reader-slug="araceli"] .shell,
+  .compat-work body[data-reader-slug="araceli"] main article {
+    width:100%;max-inline-size:none;padding-inline:0;
+  }
+  .compat-work body[data-reader-slug="araceli"] .mast {
+    padding-inline:clamp(1.75rem,4vw,5rem);
+  }
+}
+
+
+@media (min-width:850px) and (min-height:500px) {
+  .bio-about-copy { max-inline-size:min(66rem, 100%); text-align:start; }
+  .bio-about-copy .bio-about-intro,
+  .bio-about-copy .bio-about-recent,
+  .bio-about-copy .bio-about-studies {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:clamp(1.6rem,4vw,3.4rem);
+  }
+  .bio-about-intro h2 { margin-block-start:0; }
+  .bio-about-copy ul:not(.bio-about-recent,.bio-about-studies) {
+    columns:2; column-gap:clamp(1.6rem,4vw,3.4rem);
+  }
+  .bio-about-recent > li:nth-child(even),
+  .bio-about-studies > li:nth-child(even) { margin-inline-start:1.3em; }
+}
+.bio-work-reader.is-unified-reading .bio-reader-sheet p.bio-reading-hint:last-child { margin-block-end:.35rem; }

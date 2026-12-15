@@ -1,0 +1,157 @@
+:root { --biosane-nav-text-size: .8125rem; }
+@font-face {
+  font-family: "Comfortaa";
+  src: url("/BioSane/assets/fonts/Comfortaa-latin.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 300 700;
+}
+.bio-portada-copy[hidden] { display: none !important; }
+.bio-portada-copy {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: clip;
+  color: #f3f3fc;
+  font-family: "Comfortaa", system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(9 8 16 / 90%), 0 0 18px rgb(9 8 16 / 60%);
+}
+.bio-hero-nav-occlusion { position: absolute; pointer-events: none; }
+@media not (forced-colors: active) {
+  .bio-portada-copy { mask-image: url("#bio-hero-nav-mask"); }
+}
+/* The outer layer is clipped to the current 3D wipe, while the copy rises inside it. */
+.bio-portada-copy__motion {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, var(--bio-hero-rise, 0px), 0);
+}
+body:has(.biosane-site-nav [aria-expanded="true"]) .bio-portada-copy { display: none !important; }
+.bio-portada-copy__title, .bio-portada-copy__body {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2rem), 38rem);
+}
+.bio-portada-copy__title { top: clamp(3.4rem, 12.5svh, 9.25rem); }
+@media (min-width: 769px) { .bio-portada-copy__title { width: min(calc(100% - 3rem), 58rem); } }
+.bio-portada-copy__body { bottom: clamp(1.9rem, 9svh, 6.5rem); }
+#bio-portada-titulo {
+  margin: 0;
+  font-size: clamp(1.7rem, 5.2vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.bio-portada-copy__body h2 {
+  margin: 0 0 .35rem;
+  font-size: clamp(1.26rem, 2.3vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -.02em;
+}
+.bio-portada-copy__body p {
+  max-width: 45ch;
+  margin: 0 auto;
+  color: #dddfee;
+  font-size: clamp(1rem, 1.48vw, 1.18rem);
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.bio-portada-copy__body p + p { margin-top: .25rem; }
+@media (max-height: 580px) {
+  .bio-portada-copy__title { top: clamp(2.7rem, 12svh, 4.25rem); }
+  .bio-portada-copy__body { bottom: max(.95rem, 4svh); }
+  #bio-portada-titulo { font-size: clamp(1.55rem, 4vw, 2.35rem); }
+  .bio-portada-copy__body h2 { font-size: 1.2rem; margin-bottom: .2rem; }
+  .bio-portada-copy__body p { font-size: 1rem; line-height: 1.2; }
+}
+
+.bio-portada-copy__title, .bio-portada-copy__body { z-index: 1; }
+[data-bio-react] { display: inline-block; position: relative; }
+.bio-type-letters { display: block; position: relative; }
+.bio-type-refraction { display: none; position: absolute; inset: -10px; padding: 10px; pointer-events: none; }
+.bio-type-refraction > span { display: block; }
+.bio-lens-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+/* Soft light echoed from the actual lettering, not an extra readable label. */
+[data-bio-react] { isolation: isolate; }
+.bio-type-light-echo {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; user-select: none;
+  color: #cbecf5; opacity: .24;
+  transform: translate(-.055em,.045em) skewX(-9deg) scaleX(1.095);
+  filter: blur(.065em);
+  text-shadow: -.24em .045em .14em #87b7c3, .17em -.04em .12em #b1d8e7;
+  mask-image: linear-gradient(97deg,transparent 0%,#000 20%,#000 78%,transparent 100%);
+}
+:is(#bio-portada-titulo, .hero > h1) .bio-type-light-echo {
+  opacity: .46; color: #eaf9ff;
+  transform: translate(-.07em,.045em) skewX(-9deg) scaleX(1.13);
+  filter: blur(.058em);
+  text-shadow: -.32em .03em .16em #bddfea, .24em -.05em .14em #afd6e2;
+}
+@media(max-width:768px) {
+  .bio-type-light-echo { opacity: .19; transform: translate(-.035em,.04em) skewX(-7deg) scaleX(1.044); }
+  :is(#bio-portada-titulo, .hero > h1) .bio-type-light-echo {
+    opacity: .34; transform: translate(-.04em,.045em) skewX(-7deg) scaleX(1.06);
+  }
+}
+@media(forced-colors:active) { .bio-type-light-echo { display: none; } }
+
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-bio-lens] .bio-type-letters {
+    mask-image: radial-gradient(ellipse 6.2rem 2.3rem at var(--lens-x) var(--lens-y), #0004 15%, #000 100%);
+  }
+  [data-bio-lens] .bio-type-refraction {
+    display: block;
+    mask-image: radial-gradient(ellipse 6.2rem 2.3rem at calc(var(--lens-x) + 10px) calc(var(--lens-y) + 10px), #000e 15%, transparent 100%);
+    opacity: var(--lens-opacity,0);
+    text-shadow: 1px 0 4px #b99af4, -1px 0 5px #9ed7ff;
+    mix-blend-mode: screen;
+  }
+}
+/* In the no-WebGL view, the same refractive sweep samples the logo poster. */
+.bio-poster-lens { position: relative; }
+.bio-poster-lens .bio-type-letters,.bio-poster-lens .bio-type-refraction {
+  position: absolute; inset: 9%; padding: 0;
+}
+.bio-poster-lens .bio-type-refraction { inset: 0; padding: 9%; }
+.bio-poster-lens .bio-type-refraction > span { width: 100%;height: 100%; }
+.bio-page-particles {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+@media (forced-colors: active) {
+  .bio-hero-atmosphere,.bio-type-refraction,/* In the no-WebGL view, the same refractive sweep samples the logo poster. */
+.bio-poster-lens { position: relative; }
+.bio-poster-lens .bio-type-letters,.bio-poster-lens .bio-type-refraction {
+  position: absolute; inset: 9%; padding: 0;
+}
+.bio-poster-lens .bio-type-refraction { inset: 0; padding: 9%; }
+.bio-poster-lens .bio-type-refraction > span { width: 100%;height: 100%; }
+.bio-page-particles { display: none !important; }
+  [data-bio-lens] .bio-type-letters { mask-image: none; }
+}
+
+@media (max-width: 768px) {
+  .bio-page-particles { filter: saturate(.72); opacity: .87; }
+   .bio-portada-copy { text-shadow: 0 1px 2px rgb(9 8 16 / 85%); }
+  [data-bio-lens] .bio-type-refraction { text-shadow: none; }
+}
+
+@media (max-width: 768px) {
+  /* Nudge only the supporting text. The title still shares the same scroll
+     transform but keeps its existing resting position. */
+  .bio-portada-copy__body { transform: translate(-50%, clamp(6px, 1.25svh, 12px)); }
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .bio-portada-copy__title { top: clamp(4.35rem, 21.8svh, 13.95rem); }
+  .bio-portada-copy__body { bottom: clamp(2.6rem, 16.8svh, 10.95rem); }
+}
+@media (max-width: 768px) and (orientation: portrait) and (max-height: 590px) {
+  .bio-portada-copy__title { top: clamp(3.55rem, 17.1svh, 6.4rem); }
+  .bio-portada-copy__body { bottom: clamp(1.55rem, 10.1svh, 4.4rem); }
+}
