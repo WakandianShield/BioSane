@@ -1,7 +1,7 @@
 """Publish metadata, local facts and the sitemap without adding visible content."""
 from html import escape
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 from xml.etree.ElementTree import Element, SubElement, tostring
 import json
 import re
@@ -20,27 +20,39 @@ class Metadata:
         if parsed.scheme != 'https' or not parsed.netloc or parsed.query or parsed.fragment:
             raise ValueError('url_publica debe ser una URL HTTPS sin consulta ni fragmento')
         self.social = self.asset('imagen_social')
+        self.favicon = self.asset('favicon')
+        self.apple_icon = self.asset('icono_apple')
         logo = self.asset('logo')
         self.brand = self.site['nombre']
         phone,_ = anchor(doc,'telefono','tel')
         email,_ = anchor(doc,'correo','mailto')
+        alternate,_ = anchor(doc,'correo-alterno','mailto')
         wa,_ = anchor(doc,'whatsapp','https')
         fb,_ = anchor(doc,'facebook','https')
         linkedin,_ = anchor(doc,'linkedin','https')
         maps,_ = anchor(doc,'mapa','https')
         self.phone = phone.removeprefix('tel:')
-        self.email = email.removeprefix('mailto:')
+        self.emails = [address.removeprefix('mailto:') for address in (email,alternate)]
         self.links = [fb,linkedin]
         self.wa = wa
         self.maps = maps
         self.org = {'@type':'LocalBusiness','@id':self.base+'#biosane','name':self.brand,'url':self.base,
                     'description':self.site['descripcion'],'image':self.social,
-                    'logo':logo,'telephone':self.phone,'email':self.email,
+                    'logo':logo,'telephone':self.phone,'email':self.emails,
                     'address':{'@type':'PostalAddress','addressLocality':self.location['ciudad'],
                                'addressRegion':self.location['estado'],'addressCountry':self.location['pais']},
                     'hasMap':maps,'sameAs':self.links,
                     'contactPoint':{'@type':'ContactPoint','contactType':'Citas','telephone':self.phone,
-                                    'url':wa,'availableLanguage':'es'}}
+                                    'email':self.emails,'url':wa,'availableLanguage':{'@type':'Language','name':'Español','alternateName':'es'}}}
+        self.ciudad={'@type':'City','name':self.location['ciudad'],
+                     'containedInPlace':{'@type':'AdministrativeArea','name':self.location['estado']}}
+        self.org['areaServed']=self.ciudad
+        point=parse_qs(urlsplit(maps).query).get('query',[''])[0]
+        latlng=re.fullmatch(r'(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)',point)
+        if latlng:
+            lat,lng=map(float,latlng.groups())
+            if abs(lat)<=90 and abs(lng)<=180:
+                self.org['geo']={'@type':'GeoCoordinates','latitude':lat,'longitude':lng}
         self.person = {'@type':'Person','@id':self.base+'#araceli','name':self.location['persona'],
                        'worksFor':{'@id':self.org['@id']},'url':self.url('araceli')}
         days={'lunes':1,'martes':2,'miércoles':3,'jueves':4,'viernes':5,'sábado':6,'domingo':7}
@@ -85,7 +97,9 @@ class Metadata:
         canonical=self.url(slug)
         robots='index,follow,max-image-preview:large' if self.indexable(slug) else 'noindex,follow'
         tags=[f'<title>{escape(title)}</title>',
-              f'<link rel="canonical" href="{escape(canonical)}">']
+              f'<link rel="canonical" href="{escape(canonical)}">',
+              f'<link rel="icon" type="image/png" sizes="96x96" href="{escape(self.favicon)}">',
+              f'<link rel="apple-touch-icon" sizes="180x180" href="{escape(self.apple_icon)}">']
         metas=[
             ('name','description',description),('name','robots',robots),
             ('property','og:type','website'),('property','og:site_name',self.brand),
@@ -104,15 +118,36 @@ class Metadata:
             page={'@type':'AboutPage' if slug=='araceli' else 'WebPage','@id':canonical+'#pagina',
                   'url':canonical,'name':title,'description':description,'inLanguage':self.site['idioma'],
                   'isPartOf':{'@id':website['@id']}}
+            graph=[website,self.org,self.person,page]
+            if slug!='inicio':
+                breadcrumb={'@type':'BreadcrumbList','@id':canonical+'#ruta',
+                            'itemListElement':[{'@type':'ListItem','position':1,'name':self.brand,'item':self.base},
+                                               {'@type':'ListItem','position':2,'name':card['title'],'item':canonical}]}
+                page['breadcrumb']={'@id':breadcrumb['@id']}
+                graph.append(breadcrumb)
             if slug=='araceli':
                 page['mainEntity']={'@id':self.person['@id']}
             elif slug=='citas':
-                page['mainEntity']={'@type':'Service','name':'Citas presenciales y en línea',
-                                    'serviceType':'Consulta presencial y en línea',
-                                    'provider':{'@id':self.org['@id']},'url':canonical}
+                descriptions={}
+                for medio,contenido in re.findall(r'<section class="bio-citas-cell bio-citas-(presencial|online)">.*?<p>(.*?)</p>',card['body'],re.S):
+                    descriptions[medio]=re.sub(r'<[^>]+>','',contenido).strip()
+                services=[
+                    {'@type':'Service','@id':canonical+'#presencial','name':'Consulta presencial',
+                     'description':descriptions.get('presencial',''),
+                     'areaServed':self.ciudad,'provider':{'@id':self.org['@id']},
+                     'availableChannel':{'@type':'ServiceChannel','serviceLocation':{'@id':self.org['@id']},
+                                         'servicePhone':self.org['contactPoint']},'url':canonical},
+                    {'@type':'Service','@id':canonical+'#en-linea','name':'Consulta en línea',
+                     'description':descriptions.get('online',''),
+                     'provider':{'@id':self.org['@id']},
+                     'availableChannel':{'@type':'ServiceChannel','serviceUrl':self.wa,
+                                         'servicePhone':self.org['contactPoint']},'url':canonical},
+                ]
+                page['mainEntity']=[{'@id':entry['@id']} for entry in services]
+                graph += services
             else:
                 page['about']={'@id':self.org['@id']}
-            data={'@context':'https://schema.org','@graph':[website,self.org,self.person,page]}
+            data={'@context':'https://schema.org','@graph':graph}
             tags += ['<script type="application/ld+json">'+script_json(data)+'</script>']
         if html.count('<!-- BIO_META -->')!=1:
             raise ValueError('La plantilla necesita exactamente un marcador BIO_META.')
@@ -137,4 +172,4 @@ class Metadata:
         image={'url':self.social,'filename':Path(self.social).name,'mimeType':'image/webp'}
         metadata={'title':self.site['titulo'],'description':self.site['descripcion'],
                   'ogImage':image,'twitterImage':image}
-        (self.root/'biosane-cms/metadata-dev.json').write_text(json.dumps(metadata,ensure_ascii=False),encoding='utf-8')
+        (self.root/'datos-biosane/metadatos.json').write_text(json.dumps(metadata,ensure_ascii=False),encoding='utf-8')

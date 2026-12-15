@@ -4,11 +4,13 @@
     "url_publica": "https://wakandianshield.github.io/BioSane/",
     "idioma": "es-MX",
     "titulo": "BioSane | Araceli Gamboa",
-    "descripcion": "Bio Sanación Neuro Emocional con Araceli Gamboa. Consulta horarios, citas presenciales en Zapopan, Jalisco, y opciones de atención en línea.",
+    "descripcion": "BioSane, acompañamiento emocional con Araceli Gamboa en Zapopan, Jalisco. Conoce las modalidades presencial y en línea, consulta el horario y reserva por WhatsApp.",
     "imagen_social": "biosane-media/reserva-arte-v60-16x9.webp",
     "imagen_social_alt": "Arte abstracto de la sección Reserva tu cita de BioSane",
     "logo": "biosane-media/logo-biosane.png",
-    "permitir_indexacion": true
+    "permitir_indexacion": true,
+    "favicon": "assets/meta/icono-biosane.png",
+    "icono_apple": "assets/meta/icono-biosane-apple.png"
   },
   "ubicacion": {
     "persona": "Araceli Gamboa",
@@ -24,7 +26,7 @@
     },
     "citas": {
       "titulo": "Citas presenciales y en línea | BioSane",
-      "descripcion": "Consulta cómo reservar una cita con Araceli Gamboa. Atención presencial en Zapopan y en línea. Horarios y contacto en BioSane.",
+      "descripcion": "Reserva una cita con Araceli Gamboa: sesiones presenciales de 90 minutos en Zapopan y consultas en línea. Consulta horarios y contacta por WhatsApp.",
       "indexar": true
     }
   }

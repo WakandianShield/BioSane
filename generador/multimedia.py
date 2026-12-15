@@ -7,9 +7,9 @@ def once(text, old, new):
         raise ValueError(f'Expected one occurrence: {old[:120]}')
     return text.replace(old, new, 1)
 
-def prepare_media(root):
+def preparar_multimedia(root):
     app = next((root/'assets/js').glob('app.*.js'))
-    helper = root/'biosane-card-video.js'
+    helper = root/'videos-tarjetas.js'
     a=app.read_text(encoding='utf8')
     # Thread.absolutePath joins the document base to any non-URL path.
     # A project-relative root path such as /BioSane/... must be resolved
@@ -54,13 +54,13 @@ def prepare_media(root):
     }'''
     a=once(a,old,new)
     app.write_text(a,encoding='utf8')
-    boot=Path(__file__).resolve().parents[1]/'templates/arranque.js'
+    boot=Path(__file__).resolve().parents[1]/'plantillas/arranque.js'
     blob=once(boot.read_text(encoding='utf8'),'/* BIO_CARD_MEDIA */',helper.read_text(encoding='utf8'))
-    blob=once(blob,'/* BIO_NAV */',(root/'therapy-search.js').read_text(encoding='utf8'))
-    new_boot='biosane-boot-'+hashlib.sha256(blob.encode()).hexdigest()[:12]+'.js'
+    blob=once(blob,'/* BIO_NAV */',(root/'navegacion-terapias.js').read_text(encoding='utf8'))
+    new_boot='biosane-arranque-'+hashlib.sha256(blob.encode()).hexdigest()[:12]+'.js'
     (root/new_boot).write_text(blob,encoding='utf8')
     for f in root.rglob('*.html'):
         html=f.read_text(encoding='utf8')
         changed=html.replace('BIO_BOOT_SCRIPT',new_boot)
-        changed=changed.replace('biosane-card-video.js"', 'biosane-card-video.js?v=123"')
+        changed=changed.replace('videos-tarjetas.js"', 'videos-tarjetas.js?v=123"')
         if changed!=html:f.write_text(changed,encoding='utf8')

@@ -7,13 +7,13 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-from metadata import Metadata
-from media import prepare_media
+from metadatos import Metadata
+from multimedia import preparar_multimedia
 
 BASE = '/BioSane/'
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / 'content/biosane.html'
-TEMPLATES = REPO / 'templates'
+TEMPLATES = REPO / 'plantillas'
 
 def replace_one(text, old, new):
     if text.count(old) != 1:
@@ -138,7 +138,7 @@ def public_contact(root, fallback, doc, cue, hero):
         ('mapa','https','https://www.google.com/maps/search/?api=1&query=20.664368911045%2C-103.39444756508','Google Maps'),
         ('autor','https','https://webefectiva.com/','WebEfectiva'),
     ]
-    contact = json.loads(read(root/'biosane-cms/contact-dev.json'))
+    contact = json.loads(read(root/'datos-biosane/contacto.json'))
     for key, scheme, old_url, old_label in links:
         url, label = anchor(doc, key, scheme)
         strings.extend([(old_url,url),(old_label,label)])
@@ -153,9 +153,12 @@ def public_contact(root, fallback, doc, cue, hero):
         js=re.sub('|'.join(map(re.escape,js_changes)), lambda m:js_changes[m[0]], js)
     # The native gallery originally capped the unfiltered list at 14.
     js=replace_one(js,'_workPages.refresh([..._workData.slice(0,14)])','_workPages.refresh([..._workData])')
+    js=replace_one(js,'/BioSane/geo.json','/BioSane/region.json')
+    js=replace_one(js, '/BioSane/biosane-cms/${key}-${dataVersion}.json',
+                   '/BioSane/datos-biosane/${({projects:"tarjetas",contact:"contacto",metadata:"metadatos"})[key]}.json')
     write(app,js)
     write_json(uil,scene)
-    write_json(root/'biosane-cms/contact-dev.json', contact)
+    write_json(root/'datos-biosane/contacto.json', contact)
     # Update only the contact section of the compatibility view, not card copy.
     prefix, section = fallback.split('<section id="contacto">',1)
     html_changes = {escape(old):escape(new) for old,new in strings if old!=new}
@@ -186,7 +189,7 @@ def build(root, doc, seo):
 
     for path in ('work','terapias','about','sobre-mi','contact','contacto','inicio'):
         native_route(path,BASE+'unsupported.html'+ ('#terapias' if path in ('work','terapias') else ''))
-    projects_path = root/'biosane-cms/projects-dev.json'
+    projects_path = root/'datos-biosane/tarjetas.json'
     original = json.loads(read(TEMPLATES/'tarjetas-metadatos.json'))
     projects = []
     for priority, c in enumerate(cards):
@@ -234,7 +237,7 @@ if __name__=='__main__':
         doc=read(CONTENT)
         seo=Metadata(root,json.loads(read(REPO/'content/seo.json')),doc,field,anchor)
         build(root,doc,seo)
-        prepare_media(root)
+        preparar_multimedia(root)
         cache(root)
     except (ValueError, OSError, AttributeError) as err:
         raise SystemExit(f'Error de contenido de BioSane: {err}') from err
