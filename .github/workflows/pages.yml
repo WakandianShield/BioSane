@@ -1,0 +1,44 @@
+name: Publish BioSane
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: biosane-pages
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Import the static site on the first run
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f biosane-pages-bootstrap.zip ]; then
+            unzip -q -o biosane-pages-bootstrap.zip -d .
+            test -f site/index.html
+            test -f site/.nojekyll
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- site README.md
+            git rm -- biosane-pages-bootstrap.zip
+            git commit -m "Add BioSane static site"
+            git push origin HEAD:main
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
