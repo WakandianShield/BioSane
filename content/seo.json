@@ -9,8 +9,8 @@
     "imagen_social_alt": "Arte abstracto de la sección Reserva tu cita de BioSane",
     "logo": "biosane-media/logo-biosane.png",
     "permitir_indexacion": true,
-    "favicon": "assets/meta/icono-biosane.png",
-    "icono_apple": "assets/meta/icono-biosane-apple.png"
+    "favicon": "assets/meta/icono-biosane-transparente.png",
+    "icono_apple": "assets/meta/icono-biosane-apple-transparente.png"
   },
   "ubicacion": {
     "persona": "Araceli Gamboa",
