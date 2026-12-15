@@ -63,34 +63,6 @@
     }
     return {pick, slots};
   }
-  function mountFallback(doc) {
-    const cards = [...doc.querySelectorAll("video[data-card-video]")];
-    if (!cards.length) return;
-    const win = doc.defaultView;
-    const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
-    const visible = new Map();
-    const data = win.navigator.connection;
-    function update() {
-      const active = new Set();
-      if(!doc.hidden && !reduced.matches && !data?.saveData){
-        const max = win.matchMedia("(max-width: 768px)").matches ? 4 : 6;
-        for (const [el] of [...visible].filter(([,ratio])=>ratio>=.18).sort((a,b)=>b[1]-a[1]).slice(0,max)) active.add(el);
-      }
-      for (const el of cards) {
-        if (!active.has(el)) { if (!el.paused) el.pause(); continue; }
-        if (!el.getAttribute("src")) el.src = el.dataset.cardVideo;
-        if (el.paused) el.play().catch(() => {});
-      }
-    }
-    const observer = new win.IntersectionObserver(entries => {
-      for (const e of entries) visible.set(e.target, e.intersectionRatio);
-      update();
-    }, {threshold:[0,.18,.45,.75,1]});
-    cards.forEach(card => observer.observe(card));
-    doc.addEventListener("visibilitychange",update);
-    reduced.addEventListener?.("change", update);
-    data?.addEventListener?.("change",update);
-  }
   function openCard({slug, blocked, accessible, visible, go, select}) {
     if (blocked || (!accessible && !visible) || !/^[a-z0-9-]+$/.test(slug || "") ||
         typeof go !== "function" || typeof select !== "function") return false;
@@ -99,9 +71,5 @@
     go(path);
     return true;
   }
-  root.biosaneCardVideo = {makeCardPlayer, makeCardPool, mountFallback, openCard};
-  if (typeof document !== "undefined") {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mountFallback(document), {once:true});
-    else mountFallback(document);
-  }
+  root.biosaneCardVideo = {makeCardPlayer, makeCardPool, openCard};
 })(globalThis);

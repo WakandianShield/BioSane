@@ -219,7 +219,7 @@
     const id=document.body.dataset.readerSlug;
     if(!id)return;
     standalone=true;
-    show(id,()=>location.assign("/BioSane/unsupported.html#terapias"));
+    show(id,()=>location.assign("/BioSane/work/"));
     root.addEventListener("pageshow",e=>{if(e.persisted){resetOnFit=true;frame.scrollTop=0;refresh();}});
     root.addEventListener("keydown",e=>{if(e.key==="Escape")dismiss();});
   }

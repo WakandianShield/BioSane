@@ -116,68 +116,7 @@
     }});
     return api;
   }
-  function mountFallbackNav(doc, win) {
-    const nav=doc.querySelector("header > nav[aria-label='Navegación']");
-    // Only the compatibility page has this ordinary, link-based header.
-    if(!nav || !doc.querySelector("video[data-card-video]")) return;
-    nav.classList.add("biosane-fallback-nav");
-    nav.parentElement.classList.add("biosane-fallback-header");
-    const media=win.matchMedia("(prefers-reduced-motion: reduce)");
-    const about=nav.querySelector('a[href="/BioSane/work/araceli/compatibilidad/"]');
-    let closeSeek;
-    about?.addEventListener("click",event=>{
-      const card=doc.getElementById('terapia-araceli');
-      if(!plainClick(event)||!card)return;
-      event.preventDefault();
-      closeSeek?.();
-      let cancelled=false;
-      function cancel(){
-        cancelled=true;
-        win.removeEventListener("touchstart",cancel);
-        win.removeEventListener("wheel",cancel);
-        win.removeEventListener("keydown",cancel);
-      }
-      closeSeek=cancel;
-      const threshold=Math.max(20,win.innerHeight*.06);
-      const started=win.performance.now();
-      card.scrollIntoView({behavior:media.matches?"instant":"smooth",block:"center"});
-      win.addEventListener("touchstart",cancel,{passive:true});
-      win.addEventListener("wheel",cancel,{passive:true});
-      win.addEventListener("keydown",cancel);
-      function check(time){
-        if(cancelled)return;
-        const rect=card.getBoundingClientRect();
-        if(Math.abs(rect.top+rect.height/2-win.innerHeight/2)<=threshold) {
-          win.requestAnimationFrame(()=>{if(!cancelled){cancel();win.location.assign(about.href);}});
-        } else if(time-started<2200)win.requestAnimationFrame(check);
-        else cancel();
-      }
-      win.requestAnimationFrame(check);
-    });
-    let lastY=win.scrollY, energy=0, raf=0;
-    function draw() {
-      energy *= .81;
-      if(media.matches || Math.abs(energy)<.02) energy=0;
-      nav.style.setProperty("--nav-y", (energy*13.5).toFixed(2)+"px");
-      nav.style.setProperty("--nav-x-scale", (1-.045*Math.abs(energy)).toFixed(3));
-      nav.style.setProperty("--nav-y-scale", (1+.10*Math.abs(energy)).toFixed(3));
-      raf=energy ? win.requestAnimationFrame(draw) : 0;
-    }
-    function onScroll() {
-      const y=win.scrollY;
-      const change=y-lastY;
-      lastY=y;
-      if(media.matches || !change) return;
-      energy=Math.max(-1,Math.min(1,change/28));
-      if(!raf) raf=win.requestAnimationFrame(draw);
-    }
-    win.addEventListener("scroll",onScroll,{passive:true});
-  }
   const search = {mountNav, mountDesktopNav: mountNav};
   if (typeof module !== "undefined" && module.exports) module.exports = search;
-  else {
-    root.biosaneTherapySearch = search;
-    if(root.document.readyState==="loading") root.document.addEventListener("DOMContentLoaded",()=>mountFallbackNav(root.document,root),{once:true});
-    else mountFallbackNav(root.document,root);
-  }
+  else root.biosaneTherapySearch = search;
 })(globalThis);

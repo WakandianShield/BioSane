@@ -5,7 +5,15 @@
 <link rel="preload" as="fetch" href="/BioSane/assets/data/uil.1780406240914.json?v=119" crossorigin="anonymous">
 <link rel="preload" as="fetch" href="/BioSane/assets/shaders/biosane-v112.vs" crossorigin="anonymous">
 </template>
-<script id="bio-graphics-gate">window._UNSUPPORTED_PAGE_="unsupported.html";(function(){
+<script id="bio-graphics-gate">(function(){
+  window.biosaneSceneUnavailable = function(reason) {
+    var root = document.documentElement;
+    root.classList.remove('bio-scene-pending');
+    root.classList.add('bio-scene-unavailable');
+    var detail = document.getElementById('biosane-estado-3d');
+    if(detail && reason === 'carga') detail.textContent = 'La vista 3D no terminó de cargar. Puedes intentar recargar la página.';
+    window.__bioSceneError = reason;
+  };
   var frame = document.getElementById("bio-3d-preloads");
   var bot = /google|mediapartners-google|adsbot-google|bingbot|facebot|facebookexternalhit|slurp|duckduckbot|baiduspider|yandexbot|sogou|exabot/i;
   if(!location.search && !window.AURA && !window.Metal && !bot.test(navigator.userAgent)){
@@ -14,7 +22,7 @@
       var ctx=canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
       if(!ctx){
         window.__bioNoWebGL=true;
-        location.replace(window._UNSUPPORTED_PAGE_);
+        window.biosaneSceneUnavailable("graficos");
         return;
       }
       window.__bioStartGL={canvas:canvas,context:ctx};
@@ -23,7 +31,12 @@
   if(frame && frame.content)document.head.appendChild(frame.content.cloneNode(true));
 })();</script>
 
-<style>.biosane-intro { display: none; }
+<style>.biosane-intro,.biosane-estado-3d { display: none; }
+html.bio-scene-unavailable .biosane-estado-3d {
+  position: fixed; inset: 0; z-index: 2147483010; display: grid; place-items: center;
+  margin: 0; padding: 1.25rem; text-align: center; color: #efeaf2; background: #0a0a0b;
+  font: 400 1rem/1.6 Comfortaa, system-ui, sans-serif;
+}
 html.bio-entry.bio-scene-pending .biosane-intro {
   position: fixed; inset: 0; z-index: 2147483010;
   display: grid; place-content: center; justify-items: center;
@@ -81,9 +94,7 @@ html.bio-entry.bio-scene-pending .biosane-intro {
   };
   const timeout = setTimeout(() => {
     if (active) return;
-    const target = globalThis._UNSUPPORTED_PAGE_;
-    location.replace(typeof target === 'string' && /^\/work\/[a-z0-9-]+\/compatibilidad\/$/.test(target)
-      ? target : '/BioSane/unsupported.html');
+    globalThis.biosaneSceneUnavailable('carga');
   }, 24000);
 
   globalThis.biosaneSceneStarted = () => {
@@ -92,7 +103,7 @@ html.bio-entry.bio-scene-pending .biosane-intro {
     clearTimeout(timeout);
     // Let the 3D scene paint before starting decorative effects.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      root.classList.remove('bio-scene-pending');
+      root.classList.remove('bio-scene-pending','bio-scene-unavailable');
       if (isEntry) root.classList.add('bio-scene-visible');
       document.dispatchEvent(new Event('biosane:scene-started'));
     }));
@@ -124,18 +135,19 @@ html.bio-entry.bio-scene-pending .biosane-intro {
 	<meta name="msapplication-TileColor" content="#ffffff">
 	<meta name="theme-color" content="#000000">
     <style type="text/css">#Stage,body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;-ms-content-zooming:none;-ms-touch-action:none;touch-action:none;background:#000}.ios,.ios #Stage,.ios body{overflow:visible}.ios,.mob{position:relative;height:100vh}.GLA11y{position:absolute;width:0;height:100%;clip:rect(0 0 0 0);overflow:hidden}:root{--baropacity:0.0}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,var(--baropacity, 0.9));border-radius:10px}#Stage,#Stage *{user-select:none;-moz-user-select:none;-webkit-user-select:none;-o-user-select:none;-ms-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none}#Stage *,#Stage ::after,#Stage ::before{box-sizing:border-box}#Stage * input,#Stage * textarea{-moz-user-select:auto;-webkit-user-select:auto;-o-user-select:auto;-ms-user-select:auto;-webkit-tap-highlight-color:auto}.feature-detects{visibility:hidden;pointer-events:none;position:absolute;width:0;height:100vh;clip:rect(0 0 0 0)}@supports (--css:variables) and (padding:env(safe-area-inset-bottom)){.feature-detects{--safe-area-inset-top:env(safe-area-inset-top);--safe-area-inset-right:env(safe-area-inset-right);--safe-area-inset-bottom:env(safe-area-inset-bottom);--safe-area-inset-left:env(safe-area-inset-left)}}</style>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=119";if(!window.__bioNoWebGL){var s="assets/js/app."+window._CACHE_+".js?v=121",h=document.head,e=document.createElement("script");e.src=s,e.async=!0,h.appendChild(e)}}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";try{eval("let obj = {}; obj?.prop")}catch(e){window.biosaneSceneUnavailable("graficos");return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=119";if(!window.__bioNoWebGL){var s="assets/js/app."+window._CACHE_+".js?v=121",h=document.head,e=document.createElement("script");e.src=s,e.async=!0,e.onerror=function(){window.biosaneSceneUnavailable("carga")},h.appendChild(e)}}();</script>
 
 
 </head>
 <body>
+<p class="biosane-estado-3d" id="biosane-estado-3d" role="status">BioSane necesita WebGL para mostrar la vista 3D. Prueba con otro navegador o activa la aceleración gráfica.</p>
 <div class="biosane-intro" id="biosane-intro" role="status">
   <img src="/BioSane/biosane-media/carga-logo.webp" width="112" height="93" decoding="async" fetchpriority="low" alt="BioSane">
   <p>Cargando BioSane…</p>
   <span class="biosane-intro__meter" aria-hidden="true"><i></i></span>
 </div>
 
-    <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Comfortaa, system-ui, sans-serif; padding: 10px;">Please enable javascript</p></noscript>
+    <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Comfortaa, system-ui, sans-serif; padding: 10px;">Activa JavaScript para abrir BioSane.</p></noscript>
 <svg class="bio-hero-nav-occlusion" aria-hidden="true" width="0" height="0" focusable="false">
   <defs>
     <mask id="bio-hero-nav-mask" maskUnits="objectBoundingBox" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1" height="1">

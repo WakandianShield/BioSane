@@ -4,7 +4,7 @@ Sitio web de BioSane para consultar los abordajes, modalidades de cita, horarios
 
 **Sitio:** https://wakandianshield.github.io/BioSane/
 
-HTML, CSS, JavaScript y una vista interactiva 3D con WebGL y GLSL. Si WebGL no está disponible, se abre la vista de compatibilidad.
+HTML, CSS, JavaScript y una vista interactiva 3D con WebGL y GLSL. La experiencia requiere WebGL. Si no está disponible, se muestra un aviso en la misma página.
 
 ## Editar el contenido
 
@@ -15,7 +15,7 @@ Abre [`content/biosane.html`](content/biosane.html) y pulsa el lápiz de GitHub.
 1. Copia un bloque `<article>…</article>` completo debajo de la tarjeta que quieras.
 2. Pon un `id` distinto, en minúsculas y con guiones, por ejemplo `nueva-tarjeta`. Cambia el encabezado `<h2>` y los párrafos `<p>`. Si quieres que el nombre corto de la tarjeta sea distinto al título de la subpágina, usa `data-titulo-tarjeta`.
 3. Indica el video `.mp4` y su imagen de portada en `data-video` y `data-portada`. Puedes reutilizar los que están en `site/biosane-media/videos/` o subir tus propios archivos a esa carpeta. En los atributos no incluyas el prefijo `site/`.
-4. Guarda en `main`. Se generan la tarjeta, `/work/nueva-tarjeta/` y su versión de compatibilidad. El orden de los bloques es el orden de la galería.
+4. Guarda en `main`. Se generan la tarjeta, `/work/nueva-tarjeta/`. El orden de los bloques es el orden de la galería.
 
 ## Editar SEO y metadatos
 

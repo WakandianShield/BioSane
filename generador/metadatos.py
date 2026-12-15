@@ -156,12 +156,10 @@ class Metadata:
     def write_auxiliary(self, cards):
         # Keep link-only redirects for historical URLs without source copies.
         for old in ('presencial','online'):
-            for sub in ('','compatibilidad/'):
-                dest=self.root/f'work/{old}/{sub}index.html'
-                dest.parent.mkdir(parents=True,exist_ok=True)
-                target=escape(self.url('citas')+sub)
-                canonical=escape(self.url('citas'))
-                dest.write_text(f'<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>Citas · {escape(self.brand)}</title><link rel="canonical" href="{canonical}"><meta http-equiv="refresh" content="0;url={target}"></head><body><a href="{target}">Citas</a></body></html>\n',encoding='utf-8')
+            dest=self.root/f'work/{old}/index.html'
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            canonical=escape(self.url('citas'))
+            dest.write_text(f'<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>Citas · {escape(self.brand)}</title><link rel="canonical" href="{canonical}"><meta http-equiv="refresh" content="0;url={canonical}"></head><body><a href="{canonical}">Citas</a></body></html>\n',encoding='utf-8')
         sitemap=Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
         for slug in ('inicio',*(c['slug'] for c in cards)):
             if self.indexable(slug):

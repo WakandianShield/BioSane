@@ -97,16 +97,7 @@ def native_content(card, hint, heading):
     header = f'<h1 class="bio-therapy-title">{title}</h1>' if heading else ''
     return f'<template id="bio-detail-{card["slug"]}" data-title="{title}">{header}{card["body"]}{hint}</template>'
 
-def card_tile(card, cue):
-    slug = card['slug']
-    return (
-        f'<li id="terapia-{slug}" tabindex="-1"><a href="{BASE}work/{slug}/compatibilidad/">'
-        f'<video data-card-video="{card["video"]}" poster="{card["poster"]}" muted loop playsinline '
-        f'preload="none" aria-hidden="true"></video><span>{escape(card["cardtitle"])}'
-        f'<small class="bio-card-hint">{escape(cue)}</small></span></a></li>'
-    )
-
-def public_contact(root, fallback, doc, cue, hero):
+def public_contact(root, doc, cue, hero):
     app = next((root/'assets/js').glob('app.*.js'))
     js = read(app)
     uil = next((root/'assets/data').glob('uil.*.json'))
@@ -154,56 +145,38 @@ def public_contact(root, fallback, doc, cue, hero):
     # The native gallery originally capped the unfiltered list at 14.
     js=replace_one(js,'_workPages.refresh([..._workData.slice(0,14)])','_workPages.refresh([..._workData])')
     js=replace_one(js,'/BioSane/geo.json','/BioSane/region.json')
+    js=replace_one(js,'window.location.replace(window._UNSUPPORTED_PAGE_)',
+                   'window.biosaneSceneUnavailable("graficos")')
     js=replace_one(js, '/BioSane/biosane-cms/${key}-${dataVersion}.json',
                    '/BioSane/datos-biosane/${({projects:"tarjetas",contact:"contacto",metadata:"metadatos"})[key]}.json')
     write(app,js)
     write_json(uil,scene)
     write_json(root/'datos-biosane/contacto.json', contact)
-    # Update only the contact section of the compatibility view, not card copy.
-    prefix, section = fallback.split('<section id="contacto">',1)
-    html_changes = {escape(old):escape(new) for old,new in strings if old!=new}
-    if html_changes:
-        section=re.sub('|'.join(map(re.escape,html_changes)),lambda m:html_changes[m[0]],section)
-    return prefix + '<section id="contacto">' + section
-
 def build(root, doc, seo):
     cards, cue, hint = editorial(root, doc)
     hero_src = re.search(r'<section id="portada">(.*?)</section>',doc,re.S)[1]
     hero = [plain(value) for value in re.findall(r'<(?:h1|h2|p)>([^<]+)</(?:h1|h2|p)>',hero_src)]
     if len(hero) != 4:
         raise ValueError('La portada necesita un título, un subtítulo y dos párrafos.')
-    native, fallback, details = (read(TEMPLATES/f'{name}.html') for name in ('escena','compatibilidad','ficha'))
+    native = read(TEMPLATES/'escena.html')
     for i, text in enumerate(hero):
         marker=f'<!-- BIO_PORTADA_{i} -->'
         native=replace_one(native,marker,escape(text))
-        fallback=replace_one(fallback,marker,escape(text))
     native=replace_one(native,'<!-- BIO_FICHAS -->',''.join(native_content(c,hint,True) for c in cards))
-    fallback=replace_one(fallback,'<!-- BIO_TARJETAS -->',''.join(card_tile(c,cue) for c in cards))
-    fallback=public_contact(root,fallback,doc,cue,hero)
+    public_contact(root,doc,cue,hero)
     write(root/'index.html',seo.render(native,'inicio'))
-    write(root/'unsupported.html',seo.render(fallback,'inicio'))
 
-    def native_route(route, fallback_url, slug='inicio', card=None):
-        page=replace_one(native, 'window._UNSUPPORTED_PAGE_="unsupported.html"', f'window._UNSUPPORTED_PAGE_="{fallback_url}"')
-        write(root/route/'index.html',seo.render(page,slug,card))
+    def native_route(route, slug='inicio', card=None):
+        write(root/route/'index.html',seo.render(native,slug,card))
 
     for path in ('work','terapias','about','sobre-mi','contact','contacto','inicio'):
-        native_route(path,BASE+'unsupported.html'+ ('#terapias' if path in ('work','terapias') else ''))
+        native_route(path)
     projects_path = root/'datos-biosane/tarjetas.json'
     original = json.loads(read(TEMPLATES/'tarjetas-metadatos.json'))
     projects = []
     for priority, c in enumerate(cards):
-        slug, title=c['slug'], c['title']
-        native_route(f'work/{slug}',f'{BASE}work/{slug}/compatibilidad/',slug,c)
-        page=details.replace('plasticidad',slug).replace('Plasticidad Cerebral',escape(title))
-        page=replace_one(page,'<!-- BIO_FICHA -->',native_content(c,hint,False))
-        page=replace_one(page,'<!-- BIO_PROSA -->',c['body'])
-        if slug=='araceli':
-            page=re.sub(r'<nav aria-label="Navegación">.*?</nav>','',page)
-            page=page.replace('BioSane · Terapias','BioSane · Araceli Gamboa')
-        elif slug=='citas':
-            page=page.replace('BioSane · Terapias','BioSane · Consultas')
-        write(root/f'work/{slug}/compatibilidad/index.html',seo.render(page,slug,c))
+        slug=c['slug']
+        native_route(f'work/{slug}',slug,c)
         projects.append(dict(original.get(slug, {}),name=c['cardtitle'],slug=slug,description=c['summary'],clientName='BioSane',
                              completionDate=original.get(slug,{}).get('completionDate','2026-01-01T12:00:00.000Z'),
                              tags='Bienestar',
@@ -212,7 +185,7 @@ def build(root, doc, seo):
                              video=dict(url=c['video'],thumbnail=c['poster'])))
     write_json(projects_path,projects)
     seo.write_auxiliary(cards)
-    print(f'BioSane: {len(cards)} tarjetas con sus dos versiones de lectura.')
+    print(f'BioSane: {len(cards)} tarjetas en la experiencia 3D.')
 
 def cache(root):
     # Hash the actual assets and refresh CMS requests for returning visitors.
