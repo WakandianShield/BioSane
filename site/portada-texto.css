@@ -148,10 +148,10 @@ body:has(.biosane-site-nav [aria-expanded="true"]) .bio-portada-copy { display: 
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
-  .bio-portada-copy__title { top: clamp(4.35rem, 21.8svh, 13.95rem); }
+  .bio-portada-copy__title { top: calc(clamp(4.35rem, 21.8svh, 13.95rem) - 8px); }
   .bio-portada-copy__body { bottom: clamp(2.6rem, 16.8svh, 10.95rem); }
 }
 @media (max-width: 768px) and (orientation: portrait) and (max-height: 590px) {
-  .bio-portada-copy__title { top: clamp(3.55rem, 17.1svh, 6.4rem); }
+  .bio-portada-copy__title { top: calc(clamp(3.55rem, 17.1svh, 6.4rem) - 6px); }
   .bio-portada-copy__body { bottom: clamp(1.55rem, 10.1svh, 4.4rem); }
 }
