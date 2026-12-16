@@ -9,11 +9,13 @@
     const middle=1-.30*.30;
     return height*bow*(.018+.028*middle)/(1-.10*Math.abs(bow));
   }
-  // Project the same signed bow and rounded silhouette as NavBGShader.
-  function pillMask(centerX, baseY, width, height, bow) {
+  // Clip the viewport-space overlay rather than the moving text itself.
+  // A CSS polygon keeps the exclusion in the same coordinate system as the pill
+  // without depending on how the browser resolves an SVG mask fragment.
+  function pillClip(centerX, baseY, width, height, bow) {
     const stretch=1+.045*Math.abs(bow), squeeze=1-.10*Math.abs(bow);
-    const halfWidth=width*.35/stretch+1.5, radiusX=width*.07/stretch;
-    const halfHeight=height*.07/squeeze+1.5;
+    const halfWidth=width*.35/stretch+5, radiusX=width*.07/stretch;
+    const halfHeight=height*.07/squeeze+5;
     const upper=[], lower=[];
     for(let i=0;i<=32;i++) {
       const x=halfWidth*(i/16-1);
@@ -21,10 +23,11 @@
       const cap=Math.max(0,(Math.abs(x)-halfWidth+radiusX)/radiusX);
       const edge=halfHeight*Math.sqrt(Math.max(0,1-cap*cap));
       const y=baseY+height*bow*(.018+.028*(1-span*span))/squeeze;
-      upper.push((centerX+x).toFixed(2)+","+(y-edge).toFixed(2));
-      lower.push((centerX+x).toFixed(2)+","+(y+edge).toFixed(2));
+      upper.push((centerX+x).toFixed(2)+"px "+(y-edge).toFixed(2)+"px");
+      lower.push((centerX+x).toFixed(2)+"px "+(y+edge).toFixed(2)+"px");
     }
-    return "M"+upper.concat(lower.reverse()).join("L")+"Z";
+    const hole=upper.concat(lower.reverse(),upper[0]).join(",");
+    return "polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,"+hole+",0 0)";
   }
   function mountNav(doc, {onTherapies, onContact, onAbout, nativePill=false}) {
     const existing = navInstances.get(doc);
@@ -59,7 +62,7 @@
     contact.addEventListener("click", () => handlers.onContact());
     nav.append(about, therapies, contact);
     doc.body.appendChild(nav);
-    const cutout=doc.getElementById?.("bio-hero-nav-cutout");
+    const cutout=doc.getElementById?.("bio-hero-nav-occlusion");
     let lastCutout="";
     let contactLabel="Contacto",lastTick=-1,wasAnimating=false;
     doc.addEventListener?.("keydown", event=>{
@@ -111,7 +114,9 @@
           const bow=motion?Math.max(-1,Math.min(1,(Number(delta)||0)/3)):0;
           const geometry=[centerX,y,width,height,bow].join(",");
           if(geometry!==lastCutout) {
-            cutout.setAttribute("d",pillMask(centerX,y+height*.5,width,height,bow));
+            const clip=pillClip(centerX,y+height*.5,width,height,bow);
+            cutout.style.webkitClipPath=clip;
+            cutout.style.clipPath=clip;
             lastCutout=geometry;
           }
         }

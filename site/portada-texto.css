@@ -18,15 +18,7 @@
   text-align: center;
   text-shadow: 0 1px 3px rgb(9 8 16 / 90%), 0 0 18px rgb(9 8 16 / 60%);
 }
-.bio-hero-nav-occlusion { position: absolute; pointer-events: none; }
-@media not (forced-colors: active) {
-  /* The WebGL pill is in the canvas below this overlay. Mask it, not the rise. */
-  .bio-portada-copy {
-    -webkit-mask-image: url("#bio-hero-nav-mask");
-    mask-image: url("#bio-hero-nav-mask");
-    mask-mode: luminance;
-  }
-}
+.bio-hero-nav-occlusion { position: absolute; inset: 0; pointer-events: none; }
 /* The outer layer is clipped to the current 3D wipe, while the copy rises inside it. */
 .bio-portada-copy__motion {
   position: absolute;
