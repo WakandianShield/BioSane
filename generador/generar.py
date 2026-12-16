@@ -149,6 +149,20 @@ def public_contact(root, doc, cue, hero):
                    'window.biosaneSceneUnavailable("graficos")')
     js=replace_one(js, '/BioSane/biosane-cms/${key}-${dataVersion}.json',
                    '/BioSane/datos-biosane/${({projects:"tarjetas",contact:"contacto",metadata:"metadatos"})[key]}.json')
+    # Unlock audio on the first gesture without swallowing a real menu tap.
+    js=replace_one(js, 'function initInteraction(e){_this.initialized||(e&&e.preventDefault&&e.preventDefault(),',
+                   'function initInteraction(e){_this.initialized||(e&&!e.target?.closest?.(".biosane-site-nav")&&e.preventDefault?.(),')
+    # The gallery camera may be asleep while the initial hero is on screen.
+    # Advance menu navigation from the always-running scene controller instead.
+    js=replace_one(js, 'function loop(){_renderManager.render();for(let i=_views.length-1;',
+                   'function loop(){globalThis.biosaneAdvanceCardNavigation?.(_renderManager.controller);_renderManager.render();for(let i=_views.length-1;')
+    js=replace_one(js, '_this.handleCameraScroll=_=>{if(_this.flag("locked"))return;',
+                   'let bioCardLanding=null;\n'
+                   'globalThis.biosaneAdvanceCardNavigation=controller=>{\n'
+                   '    bioCardLanding=_this.flag("locked")?null:advanceBioAbout(controller);\n'
+                   '};\n'
+                   '_this.handleCameraScroll=_=>{if(_this.flag("locked"))return;')
+    js=replace_one(js, 'const landing=advanceBioAbout(controller);', 'const landing=bioCardLanding;')
     write(app,js)
     write_json(uil,scene)
     write_json(root/'datos-biosane/contacto.json', contact)

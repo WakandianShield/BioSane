@@ -17,7 +17,8 @@
     }
     let handlers={onTherapies,onContact,onAbout};
     const nav = doc.createElement("nav");
-    nav.className = "biosane-site-nav";
+    // Menu taps belong to the DOM, not to the WebGL drag/click handlers.
+    nav.className = "biosane-site-nav prevent_interaction3d";
     if(nativePill) nav.classList.add("biosane-site-nav--labels-only");
     nav.setAttribute("aria-label", "Navegación");
     const about = doc.createElement("a");
@@ -42,6 +43,8 @@
     nav.append(about, therapies, contact);
     doc.body.appendChild(nav);
     const cutout=doc.getElementById?.("bio-hero-nav-cutout");
+    const hero=doc.getElementById?.("bio-portada-copy");
+    let lastHeroNavEdge;
     let lastCutout="";
     let contactLabel="Contacto",lastTick=-1,wasAnimating=false;
     doc.addEventListener?.("keydown", event=>{
@@ -85,7 +88,15 @@
         nav.style.right="auto";
         const centerY=y+height*.5+(motion?labelShift(delta,height):0);
         nav.style.top=(centerY-23)+"px";
-        if(nativePill)root.biosaneReadingNavEdge=centerY+Math.max(23,height*.14/(2*.9));
+        if(nativePill) {
+          const edge=centerY+Math.max(23,height*.14/(2*.9));
+          root.biosaneReadingNavEdge=edge;
+          const safeEdge=Math.ceil(edge)+4;
+          if(hero && lastHeroNavEdge!==safeEdge) {
+            hero.style.setProperty("--bio-hero-nav-edge", safeEdge+"px");
+            lastHeroNavEdge=safeEdge;
+          }
+        }
         nav.style.width=pillWidth+"px";
         // The pill renders inside the canvas; cut the foreground copy behind it
         // as it moves, without putting another visible navbar over the original.
