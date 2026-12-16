@@ -9,6 +9,23 @@
     const middle=1-.30*.30;
     return height*bow*(.018+.028*middle)/(1-.10*Math.abs(bow));
   }
+  // Project the same signed bow and rounded silhouette as NavBGShader.
+  function pillMask(centerX, baseY, width, height, bow) {
+    const stretch=1+.045*Math.abs(bow), squeeze=1-.10*Math.abs(bow);
+    const halfWidth=width*.35/stretch+1.5, radiusX=width*.07/stretch;
+    const halfHeight=height*.07/squeeze+1.5;
+    const upper=[], lower=[];
+    for(let i=0;i<=32;i++) {
+      const x=halfWidth*(i/16-1);
+      const span=Math.min(1,Math.abs(x)*2/width);
+      const cap=Math.max(0,(Math.abs(x)-halfWidth+radiusX)/radiusX);
+      const edge=halfHeight*Math.sqrt(Math.max(0,1-cap*cap));
+      const y=baseY+height*bow*(.018+.028*(1-span*span))/squeeze;
+      upper.push((centerX+x).toFixed(2)+","+(y-edge).toFixed(2));
+      lower.push((centerX+x).toFixed(2)+","+(y+edge).toFixed(2));
+    }
+    return "M"+upper.concat(lower.reverse()).join("L")+"Z";
+  }
   function mountNav(doc, {onTherapies, onContact, onAbout, nativePill=false}) {
     const existing = navInstances.get(doc);
     if(existing) {
@@ -43,8 +60,6 @@
     nav.append(about, therapies, contact);
     doc.body.appendChild(nav);
     const cutout=doc.getElementById?.("bio-hero-nav-cutout");
-    const hero=doc.getElementById?.("bio-portada-copy");
-    let lastHeroNavEdge;
     let lastCutout="";
     let contactLabel="Contacto",lastTick=-1,wasAnimating=false;
     doc.addEventListener?.("keydown", event=>{
@@ -88,27 +103,16 @@
         nav.style.right="auto";
         const centerY=y+height*.5+(motion?labelShift(delta,height):0);
         nav.style.top=(centerY-23)+"px";
-        if(nativePill) {
-          const edge=centerY+Math.max(23,height*.14/(2*.9));
-          root.biosaneReadingNavEdge=edge;
-          const safeEdge=Math.ceil(edge)+4;
-          if(hero && lastHeroNavEdge!==safeEdge) {
-            hero.style.setProperty("--bio-hero-nav-edge", safeEdge+"px");
-            lastHeroNavEdge=safeEdge;
-          }
-        }
+        if(nativePill)root.biosaneReadingNavEdge=centerY+Math.max(23,height*.14/(2*.9));
         nav.style.width=pillWidth+"px";
         // The pill renders inside the canvas; cut the foreground copy behind it
         // as it moves, without putting another visible navbar over the original.
         if(cutout && nativePill) {
-          const bow=motion?Math.min(1,Math.abs(Number(delta)||0)/3):0;
-          const w=pillWidth/(1+.045*bow), h=height*.14/(1-.10*bow);
-          const rect=[centerX-w*.5,centerY-h*.5,w,h,h*.5].map(v=>v.toFixed(2));
-          const key=rect.join(",");
-          if(key!==lastCutout) {
-            ["x","y","width","height","ry"].forEach((name,i)=>cutout.setAttribute(name,rect[i]));
-            cutout.setAttribute("rx", (width*.07/(1+.045*bow)).toFixed(2));
-            lastCutout=key;
+          const bow=motion?Math.max(-1,Math.min(1,(Number(delta)||0)/3)):0;
+          const geometry=[centerX,y,width,height,bow].join(",");
+          if(geometry!==lastCutout) {
+            cutout.setAttribute("d",pillMask(centerX,y+height*.5,width,height,bow));
+            lastCutout=geometry;
           }
         }
         animateLabels(delta,motion,now);
